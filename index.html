@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aventura do Leãozinho</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 50%, #FF8C00 100%);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .title {
+            font-size: 3rem;
+            color: #FF6B35;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+
+        .lion-mascot {
+            font-size: 4rem;
+            animation: wiggle 3s ease-in-out infinite;
+            display: inline-block;
+            margin: 10px;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255,255,255,0.9);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+
+        .stat {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #FF6B35;
+        }
+
+        .main-menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .subject-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 3px solid transparent;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            border-color: #4CAF50;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+        }
+
+        .subject-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .subject-title {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .difficulty-selector {
+            display: none;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .difficulty-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .easy { background: #4CAF50; }
+        .medium { background: #FF9800; }
+        .hard { background: #F44336; }
+
+        .difficulty-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .mode-selector {
+            display: none;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .mode-btn {
+            padding: 20px;
+            border: none;
+            border-radius: 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .quiz-container {
+            display: none;
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 20px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            height: 100%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .question-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .question {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        .timer {
+            font-size: 2rem;
+            color: #FF6B35;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .answer-btn {
+            padding: 20px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #42a5f5 0%, #1e88e5 100%);
+            color: white;
+            font-weight: bold;
+        }
+
+        .answer-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .answer-btn.correct {
+            background: linear-gradient(135deg, #4CAF50 0%, #8BC34A 100%);
+            animation: pulse 0.6s;
+        }
+
+        .answer-btn.incorrect {
+            background: linear-gradient(135deg, #F44336 0%, #FF5722 100%);
+            animation: shake 0.6s;
+        }
+
+        .lion-message {
+            background: rgba(255,255,255,0.9);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            font-size: 1.4rem;
+            color: #333;
+            display: none;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .control-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .control-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #8BC34A 100%);
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #757575 0%, #9E9E9E 100%);
+        }
+
+        .control-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .rewards-container {
+            display: none;
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .rewards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .reward-item {
+            background: rgba(255,255,255,0.9);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .reward-item:hover {
+            transform: scale(1.05);
+            border-color: #4CAF50;
+        }
+
+        .reward-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .reward-cost {
+            color: #FF6B35;
+            font-weight: bold;
+        }
+
+        /* Animations */
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(5deg); }
+            75% { transform: rotate(-5deg); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .title { font-size: 2rem; }
+            .subtitle { font-size: 1.2rem; }
+            .main-menu { grid-template-columns: 1fr; }
+            .answers-grid { grid-template-columns: 1fr; }
+            .difficulty-selector { grid-template-columns: 1fr; gap: 10px; }
+            .mode-selector { grid-template-columns: 1fr; gap: 15px; }
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">🦁 Aventura do Leãozinho 🦁</h1>
+            <p class="subtitle">Aprenda brincando com matemática, ciências e português!</p>
+            <div class="lion-mascot">🦁</div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat">
+                <div class="stat-value" id="totalPoints">0</div>
+                <div>Pontos</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="correctAnswers">0</div>
+                <div>Acertos</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="streak">0</div>
+                <div>Sequência</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="level">1</div>
+                <div>Nível</div>
+            </div>
+        </div>
+
+        <!-- Menu Principal -->
+        <div id="mainMenu" class="main-menu">
+            <div class="subject-card" onclick="selectSubject('math')">
+                <div class="subject-icon">🔢</div>
+                <h3 class="subject-title">Matemática</h3>
+                <p>Adição, subtração, multiplicação, divisão e muito mais!</p>
+            </div>
+            <div class="subject-card" onclick="selectSubject('science')">
+                <div class="subject-icon">🔬</div>
+                <h3 class="subject-title">Ciências</h3>
+                <p>Descubra os mistérios da natureza e do universo!</p>
+            </div>
+            <div class="subject-card" onclick="selectSubject('portuguese')">
+                <div class="subject-icon">📚</div>
+                <h3 class="subject-title">Português</h3>
+                <p>Explore a linguagem, gramática e literatura!</p>
+            </div>
+        </div>
+
+        <!-- Seletor de Dificuldade -->
+        <div id="difficultySelector" class="difficulty-selector">
+            <button class="difficulty-btn easy" onclick="selectDifficulty('easy')">
+                😊 Fácil
+            </button>
+            <button class="difficulty-btn medium" onclick="selectDifficulty('medium')">
+                😐 Médio
+            </button>
+            <button class="difficulty-btn hard" onclick="selectDifficulty('hard')">
+                😤 Difícil
+            </button>
+        </div>
+
+        <!-- Seletor de Modo -->
+        <div id="modeSelector" class="mode-selector">
+            <button class="mode-btn" onclick="selectMode('relaxed')">
+                🧘\u200d♂️ Modo Relaxado<br>
+                <small>Sem pressa, aprenda no seu ritmo!</small>
+            </button>
+            <button class="mode-btn" onclick="selectMode('challenge')">
+                ⚡ Modo Desafio<br>
+                <small>Contra o tempo, máxima diversão!</small>
+            </button>
+        </div>
+
+        <!-- Container do Quiz -->
+        <div id="quizContainer" class="quiz-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            
+            <div class="timer" id="timer"></div>
+            
+            <div class="question-container">
+                <div class="question" id="question"></div>
+            </div>
+            
+            <div class="answers-grid" id="answersGrid"></div>
+            
+            <div class="lion-message" id="lionMessage"></div>
+            
+            <div class="control-buttons">
+                <button class="control-btn back-btn" onclick="backToMenu()">🏠 Menu</button>
+                <button class="control-btn next-btn hidden" id="nextBtn" onclick="nextQuestion()">➡️ Próxima</button>
+            </div>
+        </div>
+
+        <!-- Container de Recompensas -->
+        <div id="rewardsContainer" class="rewards-container">
+            <h2>🏆 Loja de Recompensas 🏆</h2>
+            <p>Troque seus pontos por prêmios incríveis!</p>
+            <div class="rewards-grid">
+                <div class="reward-item" onclick="buyReward('lion', 50)">
+                    <div class="reward-icon">🦁</div>
+                    <div>Leão Dourado</div>
+                    <div class="reward-cost">50 pontos</div>
+                </div>
+                <div class="reward-item" onclick="buyReward('medal', 100)">
+                    <div class="reward-icon">🏅</div>
+                    <div>Medalha de Ouro</div>
+                    <div class="reward-cost">100 pontos</div>
+                </div>
+                <div class="reward-item" onclick="buyReward('crown', 200)">
+                    <div class="reward-icon">👑</div>
+                    <div>Coroa Real</div>
+                    <div class="reward-cost">200 pontos</div>
+                </div>
+                <div class="reward-item" onclick="buyReward('trophy', 300)">
+                    <div class="reward-icon">🏆</div>
+                    <div>Troféu Supremo</div>
+                    <div class="reward-cost">300 pontos</div>
+                </div>
+            </div>
+            <div class="control-buttons">
+                <button class="control-btn back-btn" onclick="backToMenu()">🏠 Voltar ao Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Estado do jogo
+        let gameState = {
+            currentSubject: '',
+            currentDifficulty: '',
+            currentMode: '',
+            currentQuestion: 0,
+            totalQuestions: 10,
+            score: 0,
+            totalPoints: parseInt(localStorage.getItem('totalPoints')) || 0,
+            correctAnswers: parseInt(localStorage.getItem('correctAnswers')) || 0,
+            streak: 0,
+            level: parseInt(localStorage.getItem('level')) || 1,
+            timer: null,
+            timeLeft: 30,
+            questions: []
+        };
+
+        // Base de perguntas
+        const questionBank = {
+            math: {
+                easy: [
+                    { question: "Quanto é 2 + 3?", answers: ["4", "5", "6", "7"], correct: 1 },
+                    { question: "Quanto é 10 - 4?", answers: ["5", "6", "7", "8"], correct: 1 },
+                    { question: "Quanto é 3 × 2?", answers: ["5", "6", "7", "8"], correct: 1 },
+                    { question: "Quanto é 8 ÷ 2?", answers: ["3", "4", "5", "6"], correct: 1 },
+                    { question: "Quanto é 5 + 5?", answers: ["9", "10", "11", "12"], correct: 1 },
+                    { question: "Quanto é 15 - 7?", answers: ["7", "8", "9", "10"], correct: 1 },
+                    { question: "Quanto é 4 × 3?", answers: ["11", "12", "13", "14"], correct: 1 },
+                    { question: "Quanto é 20 ÷ 4?", answers: ["4", "5", "6", "7"], correct: 1 },
+                    { question: "Quanto é 7 + 6?", answers: ["12", "13", "14", "15"], correct: 1 },
+                    { question: "Quanto é 14 - 5?", answers: ["8", "9", "10", "11"], correct: 1 }
+                ],
+                medium: [
+                    { question: "Quanto é 25 + 37?", answers: ["60", "62", "64", "66"], correct: 1 },
+                    { question: "Quanto é 84 - 29?", answers: ["53", "55", "57", "59"], correct: 1 },
+                    { question: "Quanto é 12 × 8?", answers: ["94", "96", "98", "100"], correct: 1 },
+                    { question: "Quanto é 144 ÷ 12?", answers: ["11", "12", "13", "14"], correct: 1 },
+                    { question: "Quanto é 1/2 + 1/4?", answers: ["2/4", "3/4", "1/6", "5/6"], correct: 1 },
+                    { question: "Quanto é 35% de 200?", answers: ["60", "70", "80", "90"], correct: 1 },
+                    { question: "Qual é a área de um quadrado de lado 6?", answers: ["24", "30", "36", "42"], correct: 2 },
+                    { question: "Quanto é 2³?", answers: ["6", "8", "9", "12"], correct: 1 },
+                    { question: "Quanto é 15 × 13?", answers: ["185", "195", "205", "215"], correct: 1 },
+                    { question: "Quanto é √64?", answers: ["6", "7", "8", "9"], correct: 2 }
+                ],
+                hard: [
+                    { question: "Resolva: 3x + 5 = 14", answers: ["x = 2", "x = 3", "x = 4", "x = 5"], correct: 1 },
+                    { question: "Quanto é (8 + 12) × (15 - 7)?", answers: ["140", "150", "160", "170"], correct: 2 },
+                    { question: "Qual é o perímetro de um círculo com raio 7? (π ≈ 3,14)", answers: ["42", "44", "46", "48"], correct: 1 },
+                    { question: "Quanto é 2⁴ × 3²?", answers: ["134", "144", "154", "164"], correct: 1 },
+                    { question: "Resolva: 2/3 × 9/4", answers: ["3/2", "6/4", "18/12", "1"], correct: 0 },
+                    { question: "Qual é 15% de 480?", answers: ["68", "70", "72", "74"], correct: 2 },
+                    { question: "Se f(x) = 2x + 3, quanto é f(5)?", answers: ["11", "12", "13", "14"], correct: 2 },
+                    { question: "Quanto é log₂(16)?", answers: ["3", "4", "5", "6"], correct: 1 },
+                    { question: "A hipotenusa de um triângulo com catetos 3 e 4 é:", answers: ["5", "6", "7", "8"], correct: 0 },
+                    { question: "Quanto é sen(30°)?", answers: ["0,5", "0,6", "0,7", "0,8"], correct: 0 }
+                ]
+            },
+            science: {
+                easy: [
+                    { question: "Quantos planetas tem o Sistema Solar?", answers: ["7", "8", "9", "10"], correct: 1 },
+                    { question: "Qual é o maior planeta do Sistema Solar?", answers: ["Terra", "Júpiter", "Saturno", "Netuno"], correct: 1 },
+                    { question: "Os animais que só comem plantas são chamados de:", answers: ["Carnívoros", "Herbívoros", "Onívoros", "Insetos"], correct: 1 },
+                    { question: "O que as plantas produzem durante a fotossíntese?", answers: ["CO2", "Oxigênio", "Nitrogênio", "Água"], correct: 1 },
+                    { question: "Qual é o estado físico da água no gelo?", answers: ["Líquido", "Sólido", "Gasoso", "Plasma"], correct: 1 },
+                    { question: "Quantos ossos tem o corpo humano adulto?", answers: ["196", "206", "216", "226"], correct: 1 },
+                    { question: "Qual animal é conhecido como 'rei da selva'?", answers: ["Tigre", "Leão", "Elefante", "Gorila"], correct: 1 },
+                    { question: "A Terra gira em torno de:", answers: ["A Lua", "O Sol", "Júpiter", "Si mesma"], correct: 1 },
+                    { question: "Qual é o gás mais abundante na atmosfera?", answers: ["Oxigênio", "Nitrogênio", "CO2", "Hélio"], correct: 1 },
+                    { question: "Os peixes respiram através de:", answers: ["Pulmões", "Brânquias", "Pele", "Narinas"], correct: 1 }
+                ],
+                medium: [
+                    { question: "Qual é a velocidade da luz?", answers: ["300.000 km/s", "150.000 km/s", "500.000 km/s", "1.000.000 km/s"], correct: 0 },
+                    { question: "O DNA está localizado em qual parte da célula?", answers: ["Citoplasma", "Núcleo", "Membrana", "Mitocôndria"], correct: 1 },
+                    { question: "Qual é o elemento químico com símbolo 'Au'?", answers: ["Prata", "Ouro", "Alumínio", "Arsênio"], correct: 1 },
+                    { question: "A fotossíntese ocorre em qual organela?", answers: ["Núcleo", "Cloroplasto", "Mitocôndria", "Ribossomo"], correct: 1 },
+                    { question: "Qual é a fórmula química da água?", answers: ["H2O", "CO2", "O2", "CH4"], correct: 0 },
+                    { question: "Quantos cromossomos tem uma célula humana normal?", answers: ["44", "46", "48", "50"], correct: 1 },
+                    { question: "Qual é a maior artéria do corpo humano?", answers: ["Carótida", "Aorta", "Femoral", "Pulmonar"], correct: 1 },
+                    { question: "O que é a evaporação?", answers: ["Líquido para sólido", "Sólido para líquido", "Líquido para gás", "Gás para líquido"], correct: 2 },
+                    { question: "Qual planeta é conhecido como 'planeta vermelho'?", answers: ["Vênus", "Marte", "Júpiter", "Saturno"], correct: 1 },
+                    { question: "O que estuda a Biologia?", answers: ["Rochas", "Vida", "Espaço", "Números"], correct: 1 }
+                ],
+                hard: [
+                    { question: "Qual é a constante de Avogadro?", answers: ["6,02×10²³", "3,14×10⁸", "9,81×10²", "1,38×10²³"], correct: 0 },
+                    { question: "Em que organela ocorre a respiração celular?", answers: ["Cloroplasto", "Mitocôndria", "Ribossomo", "Núcleo"], correct: 1 },
+                    { question: "Qual é o nome do processo de divisão celular que gera gametas?", answers: ["Mitose", "Meiose", "Fagocitose", "Osmose"], correct: 1 },
+                    { question: "Qual é a unidade de medida da força no SI?", answers: ["Joule", "Newton", "Watt", "Pascal"], correct: 1 },
+                    { question: "O que é entropia?", answers: ["Energia", "Desordem", "Movimento", "Massa"], correct: 1 },
+                    { question: "Qual é o ph do sangue humano?", answers: ["6,4", "7,4", "8,4", "9,4"], correct: 1 },
+                    { question: "Quantos átomos de carbono tem a glicose?", answers: ["4", "5", "6", "7"], correct: 2 },
+                    { question: "Qual é a velocidade do som no ar?", answers: ["334 m/s", "344 m/s", "354 m/s", "364 m/s"], correct: 1 },
+                    { question: "O que é um isótopo?", answers: ["Mesmo número de prótons", "Mesmo número de nêutrons", "Mesmo número de elétrons", "Mesmo número atômico"], correct: 0 },
+                    { question: "Qual é a fórmula da fotossíntese?", answers: ["6CO2+6H2O→C6H12O6+6O2", "C6H12O6+6O2→6CO2+6H2O", "2H2O→2H2+O2", "N2+3H2→2NH3"], correct: 0 }
+                ]
+            },
+            portuguese: {
+                easy: [
+                    { question: "Quantas letras tem o alfabeto português?", answers: ["24", "25", "26", "27"], correct: 2 },
+                    { question: "Qual é o plural de 'casa'?", answers: ["Casas", "Casar", "Casões", "Casais"], correct: 0 },
+                    { question: "Qual palavra está correta?", answers: ["Geito", "Jeito", "Gueito", "Jueito"], correct: 1 },
+                    { question: "Complete: Eu ____ na escola ontem.", answers: ["foi", "estava", "eram", "são"], correct: 1 },
+                    { question: "Qual é o diminutivo de 'gato'?", answers: ["Gatão", "Gatinho", "Gatona", "Gatear"], correct: 1 },
+                    { question: "Qual palavra rima com 'amor'?", answers: ["Casa", "Flor", "Mesa", "Bola"], correct: 1 },
+                    { question: "Quantas sílabas tem a palavra 'borboleta'?", answers: ["3", "4", "5", "6"], correct: 1 },
+                    { question: "Qual é o contrário de 'grande'?", answers: ["Enorme", "Pequeno", "Alto", "Largo"], correct: 1 },
+                    { question: "Complete: ____ menina estuda muito.", answers: ["A", "O", "Um", "Uma"], correct: 0 },
+                    { question: "Qual palavra tem acento?", answers: ["Casa", "Mesa", "Árvore", "Bola"], correct: 2 }
+                ],
+                medium: [
+                    { question: "Qual é o sujeito da frase: 'Os alunos estudaram para a prova'?", answers: ["estudaram", "Os alunos", "para a prova", "prova"], correct: 1 },
+                    { question: "Qual palavra está acentuada corretamente?", answers: ["Médico", "Medico", "Médíco", "Medicô"], correct: 0 },
+                    { question: "Qual é o tempo verbal: 'Ele correrá amanhã'?", answers: ["Presente", "Passado", "Futuro", "Gerúndio"], correct: 2 },
+                    { question: "Complete com a forma correta: 'Se eu ____ rico, compraria uma casa.'", answers: ["for", "fosse", "seria", "sou"], correct: 1 },
+                    { question: "Qual é o coletivo de 'peixe'?", answers: ["Cardume", "Rebanho", "Matilha", "Enxame"], correct: 0 },
+                    { question: "Identifique a figura de linguagem: 'Meus olhos são dois sóis'", answers: ["Metáfora", "Comparação", "Metonímia", "Ironia"], correct: 0 },
+                    { question: "Qual pronome completa: '____ livros são seus?'", answers: ["Qual", "Quais", "Que", "Quanto"], correct: 1 },
+                    { question: "Qual palavra é paroxítona?", answers: ["Médico", "Parabéns", "Sofá", "Árvore"], correct: 0 },
+                    { question: "Complete: 'Há ____ pessoas na sala.'", answers: ["muita", "muitas", "muito", "muitos"], correct: 1 },
+                    { question: "Qual é o feminino de 'poeta'?", answers: ["Poeta", "Poetisa", "Poetesa", "Poética"], correct: 1 }
+                ],
+                hard: [
+                    { question: "Identifique a função sintática: 'Entreguei o livro ao professor'", answers: ["Sujeito", "Objeto direto", "Objeto indireto", "Adjunto"], correct: 2 },
+                    { question: "Qual é a classificação de 'que' em: 'O livro que li era interessante'?", answers: ["Conjunção", "Pronome relativo", "Advérbio", "Preposição"], correct: 1 },
+                    { question: "Complete com a regência correta: 'Assisti ____ filme ontem'", answers: ["o", "ao", "do", "no"], correct: 1 },
+                    { question: "Qual oração é subordinada: 'Espero que você venha'?", answers: ["Espero", "que você venha", "você venha", "venha"], correct: 1 },
+                    { question: "Identifique a voz verbal: 'A carta foi entregue pelo carteiro'", answers: ["Ativa", "Passiva", "Reflexiva", "Recíproca"], correct: 1 },
+                    { question: "Qual é o processo de formação: 'guarda-chuva'?", answers: ["Derivação", "Composição", "Hibridismo", "Onomatopeia"], correct: 1 },
+                    { question: "Complete: 'Faz dois meses ____ ele partiu'", answers: ["que", "desde que", "quando", "porque"], correct: 0 },
+                    { question: "Qual figura: 'As mãos falam através dos gestos'?", answers: ["Prosopopeia", "Hipérbole", "Eufemismo", "Antítese"], correct: 0 },
+                    { question: "Identifique o modo verbal: 'Talvez ele chegue cedo'", answers: ["Indicativo", "Subjuntivo", "Imperativo", "Infinitivo"], correct: 1 },
+                    { question: "Qual é a classificação de 'mas' em: 'Estudou, mas não passou'?", answers: ["Aditiva", "Adversativa", "Alternativa", "Conclusiva"], correct: 1 }
+                ]
+            }
+        };
+
+        // Mensagens do leão
+        const lionMessages = {
+            correct: [
+                "🦁 Muito bem! Você é incrível!",
+                "🦁 Perfeito! Continue assim!",
+                "🦁 Excelente! Você está arrasando!",
+                "🦁 Fantástico! Que inteligente!",
+                "🦁 Parabéns! Você é um gênio!"
+            ],
+            incorrect: [
+                "🦁 Não desista! Você consegue!",
+                "🦁 Quase lá! Tente novamente!",
+                "🦁 Não tem problema! Continue tentando!",
+                "🦁 Você vai conseguir na próxima!",
+                "🦁 Coragem! Todo mundo erra às vezes!"
+            ],
+            start: [
+                "🦁 Vamos começar esta aventura!",
+                "🦁 Prepare-se para aprender muito!",
+                "🦁 Que a diversão comece!",
+                "🦁 Vamos mostrar do que somos capazes!"
+            ]
+        };
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStats();
+            // Adicionar botão de recompensas
+            const rewardsBtn = document.createElement('button');
+            rewardsBtn.className = 'control-btn';
+            rewardsBtn.style.background = 'linear-gradient(135deg, #FFD700 0%, #FFA500 100%)';
+            rewardsBtn.style.position = 'fixed';
+            rewardsBtn.style.top = '20px';
+            rewardsBtn.style.right = '20px';
+            rewardsBtn.style.zIndex = '1000';
+            rewardsBtn.innerHTML = '🏆 Loja';
+            rewardsBtn.onclick = showRewards;
+            document.body.appendChild(rewardsBtn);
+        });
+
+        // Funções de seleção
+        function selectSubject(subject) {
+            gameState.currentSubject = subject;
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('difficultySelector').style.display = 'grid';
+        }
+
+        function selectDifficulty(difficulty) {
+            gameState.currentDifficulty = difficulty;
+            document.getElementById('difficultySelector').style.display = 'none';
+            document.getElementById('modeSelector').style.display = 'grid';
+        }
+
+        function selectMode(mode) {
+            gameState.currentMode = mode;
+            document.getElementById('modeSelector').style.display = 'none';
+            startQuiz();
+        }
+
+        // Iniciar quiz
+        function startQuiz() {
+            gameState.currentQuestion = 0;
+            gameState.score = 0;
+            gameState.streak = 0;
+            
+            // Buscar perguntas
+            const questions = questionBank[gameState.currentSubject][gameState.currentDifficulty];
+            gameState.questions = shuffleArray([...questions]).slice(0, gameState.totalQuestions);
+            
+            document.getElementById('quizContainer').style.display = 'block';
+            showLionMessage(getRandomMessage(lionMessages.start));
+            displayQuestion();
+        }
+
+        // Mostrar pergunta
+        function displayQuestion() {
+            const question = gameState.questions[gameState.currentQuestion];
+            document.getElementById('question').textContent = question.question;
+            
+            const answersGrid = document.getElementById('answersGrid');
+            answersGrid.innerHTML = '';
+            
+            question.answers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.onclick = () => checkAnswer(index);
+                answersGrid.appendChild(btn);
+            });
+            
+            updateProgress();
+            
+            if (gameState.currentMode === 'challenge') {
+                startTimer();
+            } else {
+                document.getElementById('timer').style.display = 'none';
+            }
+            
+            document.getElementById('nextBtn').classList.add('hidden');
+        }
+
+        // Verificar resposta
+        function checkAnswer(selectedIndex) {
+            const question = gameState.questions[gameState.currentQuestion];
+            const buttons = document.querySelectorAll('.answer-btn');
+            
+            // Desabilitar todos os botões
+            buttons.forEach(btn => btn.disabled = true);
+            
+            if (selectedIndex === question.correct) {
+                // Resposta correta
+                buttons[selectedIndex].classList.add('correct');
+                gameState.score += getPoints();
+                gameState.totalPoints += getPoints();
+                gameState.correctAnswers++;
+                gameState.streak++;
+                playSound('correct');
+                showLionMessage(getRandomMessage(lionMessages.correct));
+                
+                // Verificar se subiu de nível
+                if (gameState.correctAnswers % 10 === 0) {
+                    gameState.level++;
+                    showLionMessage(`🦁 Parabéns! Você subiu para o nível ${gameState.level}!`);
+                }
+            } else {
+                // Resposta incorreta
+                buttons[selectedIndex].classList.add('incorrect');
+                buttons[question.correct].classList.add('correct');
+                gameState.streak = 0;
+                playSound('incorrect');
+                showLionMessage(getRandomMessage(lionMessages.incorrect));
+            }
+            
+            updateStats();
+            saveProgress();
+            
+            if (gameState.currentMode === 'challenge') {
+                clearInterval(gameState.timer);
+            }
+            
+            document.getElementById('nextBtn').classList.remove('hidden');
+        }
+
+        // Próxima pergunta
+        function nextQuestion() {
+            gameState.currentQuestion++;
+            
+            if (gameState.currentQuestion >= gameState.totalQuestions) {
+                endQuiz();
+            } else {
+                displayQuestion();
+            }
+        }
+
+        // Finalizar quiz
+        function endQuiz() {
+            const percentage = Math.round((gameState.score / gameState.totalQuestions) * 100);
+            let message = '';
+            
+            if (percentage >= 80) {
+                message = `🦁 Excelente! Você acertou ${gameState.score} de ${gameState.totalQuestions} perguntas! (${percentage}%)`;
+            } else if (percentage >= 60) {
+                message = `🦁 Muito bem! Você acertou ${gameState.score} de ${gameState.totalQuestions} perguntas! (${percentage}%)`;
+            } else {
+                message = `🦁 Continue praticando! Você acertou ${gameState.score} de ${gameState.totalQuestions} perguntas! (${percentage}%)`;
+            }
+            
+            showLionMessage(message);
+            
+            setTimeout(() => {
+                backToMenu();
+            }, 3000);
+        }
+
+        // Timer para modo desafio
+        function startTimer() {
+            gameState.timeLeft = 30;
+            const timerElement = document.getElementById('timer');
+            timerElement.style.display = 'block';
+            
+            gameState.timer = setInterval(() => {
+                gameState.timeLeft--;
+                timerElement.textContent = `⏰ ${gameState.timeLeft}s`;
+                
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timer);
+                    // Tempo esgotado
+                    const buttons = document.querySelectorAll('.answer-btn');
+                    const question = gameState.questions[gameState.currentQuestion];
+                    buttons.forEach((btn, index) => {
+                        btn.disabled = true;
+                        if (index === question.correct) {
+                            btn.classList.add('correct');
+                        }
+                    });
+                    showLionMessage("🦁 Tempo esgotado! Vamos para a próxima!");
+                    document.getElementById('nextBtn').classList.remove('hidden');
+                }
+            }, 1000);
+        }
+
+        // Calcular pontos
+        function getPoints() {
+            let basePoints = 10;
+            if (gameState.currentDifficulty === 'medium') basePoints = 20;
+            if (gameState.currentDifficulty === 'hard') basePoints = 30;
+            
+            // Bônus por sequência
+            const streakBonus = Math.min(gameState.streak, 5) * 5;
+            
+            // Bônus por velocidade (modo desafio)
+            let speedBonus = 0;
+            if (gameState.currentMode === 'challenge' && gameState.timeLeft > 20) {
+                speedBonus = 10;
+            }
+            
+            return basePoints + streakBonus + speedBonus;
+        }
+
+        // Atualizar estatísticas
+        function updateStats() {
+            document.getElementById('totalPoints').textContent = gameState.totalPoints;
+            document.getElementById('correctAnswers').textContent = gameState.correctAnswers;
+            document.getElementById('streak').textContent = gameState.streak;
+            document.getElementById('level').textContent = gameState.level;
+        }
+
+        // Atualizar progresso
+        function updateProgress() {
+            const progress = ((gameState.currentQuestion + 1) / gameState.totalQuestions) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        // Mostrar mensagem do leão
+        function showLionMessage(message) {
+            const messageElement = document.getElementById('lionMessage');
+            messageElement.textContent = message;
+            messageElement.style.display = 'block';
+            
+            setTimeout(() => {
+                messageElement.style.display = 'none';
+            }, 3000);
+        }
+
+        // Voltar ao menu
+        function backToMenu() {
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('rewardsContainer').style.display = 'none';
+            document.getElementById('difficultySelector').style.display = 'none';
+            document.getElementById('modeSelector').style.display = 'none';
+            document.getElementById('mainMenu').style.display = 'grid';
+            
+            if (gameState.timer) {
+                clearInterval(gameState.timer);
+            }
+        }
+
+        // Mostrar recompensas
+        function showRewards() {
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('rewardsContainer').style.display = 'block';
+        }
+
+        // Comprar recompensa
+        function buyReward(item, cost) {
+            if (gameState.totalPoints >= cost) {
+                gameState.totalPoints -= cost;
+                updateStats();
+                saveProgress();
+                showLionMessage(`🦁 Parabéns! Você ganhou: ${getRewardName(item)}!`);
+                playSound('reward');
+            } else {
+                showLionMessage(`🦁 Ops! Você precisa de ${cost} pontos para esta recompensa!`);
+            }
+        }
+
+        // Nome das recompensas
+        function getRewardName(item) {
+            const names = {
+                lion: 'Leão Dourado',
+                medal: 'Medalha de Ouro',
+                crown: 'Coroa Real',
+                trophy: 'Troféu Supremo'
+            };
+            return names[item];
+        }
+
+        // Tocar som
+        function playSound(type) {
+            // Criar contexto de áudio
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            if (type === 'correct') {
+                // Som de acerto (tom ascendente)
+                playTone(audioContext, [523, 659, 784], 0.3);
+            } else if (type === 'incorrect') {
+                // Som de erro (tom descendente)
+                playTone(audioContext, [400, 300, 200], 0.3);
+            } else if (type === 'reward') {
+                // Som de recompensa (fanfarra)
+                playTone(audioContext, [523, 659, 784, 1047], 0.5);
+            }
+        }
+
+        // Reproduzir tom
+        function playTone(context, frequencies, duration) {
+            frequencies.forEach((freq, index) => {
+                const oscillator = context.createOscillator();
+                const gainNode = context.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(context.destination);
+                
+                oscillator.frequency.setValueAtTime(freq, context.currentTime + index * 0.1);
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.1, context.currentTime + index * 0.1);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + index * 0.1 + duration);
+                
+                oscillator.start(context.currentTime + index * 0.1);
+                oscillator.stop(context.currentTime + index * 0.1 + duration);
+            });
+        }
+
+        // Embaralhar array
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        // Mensagem aleatória
+        function getRandomMessage(messages) {
+            return messages[Math.floor(Math.random() * messages.length)];
+        }
+
+        // Salvar progresso
+        function saveProgress() {
+            localStorage.setItem('totalPoints', gameState.totalPoints);
+            localStorage.setItem('correctAnswers', gameState.correctAnswers);
+            localStorage.setItem('level', gameState.level);
+        }
+    </script>
+</body>
+</html>
